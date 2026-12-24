@@ -1,0 +1,4 @@
+*.obj binary
+*.jcl text eol=lf
+*.jcl.in text eol=lf
+*.sh text eol=lf

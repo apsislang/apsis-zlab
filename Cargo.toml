@@ -1,0 +1,21 @@
+[package]
+name = "apsis-zlab"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0 WITH LLVM-exception"
+description = "Local IBM Z compatibility lab for Apsis-generated objects and batch jobs"
+repository = "https://github.com/apsislang/apsis-zlab"
+default-run = "zlab"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "zlab"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+
+[workspace]

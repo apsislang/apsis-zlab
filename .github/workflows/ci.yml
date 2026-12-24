@@ -1,0 +1,27 @@
+name: ZLab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --lib --release --target wasm32-unknown-unknown
+      - run: cargo build --locked
+      - run: target/debug/zlab job examples/APSTEST.jcl
+      - run: target/debug/zlab job examples/accounts.jcl examples/objects/APSSETTL.obj
+      - name: Compare five bare-metal images with Hercules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y hercules
+          sh examples/hercules.sh
