@@ -19,7 +19,7 @@ impl Ksds {
             return Err("partial KSDS record".into());
         }
         let mut file = Self::default();
-        for row in bytes.chunks_exact(11) {
+        for row in bytes.as_chunks::<11>().0 {
             let id = digits(&row[..5]).ok_or("invalid account key")? as u32;
             let mut value = 0;
             for k in 0..11 {

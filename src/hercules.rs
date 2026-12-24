@@ -58,8 +58,8 @@ impl Module {
         }
         let s = State::new(self, call, false)?;
         let xp = self.abi == Abi::Xplink64;
-        for i in (if xp { 4 } else { 2 })..14 {
-            if word(i) != s.regs[i] {
+        for (i, &saved) in s.regs[..14].iter().enumerate().skip(if xp { 4 } else { 2 }) {
+            if word(i) != saved {
                 return Err(format!("Hercules register R{i} was not preserved"));
             }
         }

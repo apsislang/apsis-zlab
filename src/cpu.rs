@@ -109,7 +109,7 @@ impl State {
         if size != 0 {
             data[..4].copy_from_slice(&call.length.unwrap_or(size as u32).to_be_bytes());
             data[4..8].copy_from_slice(&call.version.to_be_bytes());
-            for (dst, n) in data[56..].chunks_exact_mut(8).zip(&call.args) {
+            for (dst, n) in data[56..].as_chunks_mut::<8>().0.iter_mut().zip(&call.args) {
                 dst.copy_from_slice(&n.to_be_bytes())
             }
         }

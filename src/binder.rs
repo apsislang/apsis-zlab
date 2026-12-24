@@ -92,7 +92,7 @@ impl Module {
         if input.len() > MAX || input.len() < 480 || !input.len().is_multiple_of(80) {
             return Err("expected a bounded binary FB80 GOFF deck".into());
         }
-        let cards: Vec<_> = input.chunks_exact(80).collect();
+        let cards = input.as_chunks::<80>().0;
         if cards[0][1] != 0xf0
             || cards.last().unwrap()[1] != 0x40
             || cards.iter().any(|c| c[0] != 3 || c[2] != 0)
@@ -104,7 +104,7 @@ impl Module {
         let mut relocs = vec![];
         let mut i = 1;
         while i < cards.len() - 1 {
-            let c = cards[i];
+            let c = &cards[i];
             let id = u32at(c, 4);
             match c[1] {
                 0 | 1 if data.is_empty() => {
@@ -128,7 +128,7 @@ impl Module {
                         kind: c[3],
                         parent: u32at(c, 8),
                         name: decode(&name[..n])?,
-                        raw: c.try_into().unwrap(),
+                        raw: *c,
                     };
                     if symbols.insert(id, sym).is_some() {
                         return Err(format!("duplicate ESDID {id}"));
